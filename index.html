@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Tasks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-pink-50 text-gray-800 flex flex-col items-center min-h-screen p-6">
+
+  <!-- Header -->
+  <header class="flex justify-between items-center w-full max-w-3xl mb-6">
+    <div class="flex items-center gap-3">
+      <div class="bg-pink-200 rounded-full p-3"><span class="text-2xl">♡</span></div>
+      <div>
+        <h1 class="text-2xl font-bold">My Tasks</h1>
+        <p class="text-sm text-pink-500">Stay organized, stay cute! 🌸</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button class="bg-pink-100 p-3 rounded-full shadow">☀️</button>
+      <div class="bg-pink-200 p-2 rounded-full shadow">
+        <span class="font-medium">Guest</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Greeting -->
+  <div class="bg-white shadow-md rounded-2xl p-4 w-full max-w-3xl flex justify-between items-center mb-6">
+    <p class="text-lg font-semibold">Good afternoon! 🌤</p>
+    <span class="text-pink-500 text-xl">🌸</span>
+  </div>
+
+  <!-- Add Task -->
+  <div class="bg-white shadow-md rounded-2xl p-4 w-full max-w-3xl mb-4">
+    <h2 class="text-lg font-semibold mb-3">+ Add New Task</h2>
+    <div class="flex items-center gap-3 mb-3">
+      <input id="taskInput" type="text" placeholder="What needs to be done? ☁️"
+             class="flex-1 border border-pink-200 rounded-xl p-2 focus:outline-pink-300">
+      <button id="addTaskBtn" class="bg-gradient-to-r from-pink-200 to-pink-300 px-4 py-2 rounded-xl font-medium hover:scale-105 transition">
+        + Add
+      </button>
+    </div>
+    <div class="flex gap-4">
+      <span class="font-medium">Priority:</span>
+      <button class="priority-btn border border-pink-300 rounded-xl px-3 py-1" data-priority="High">High</button>
+      <button class="priority-btn border-2 border-pink-500 rounded-xl px-3 py-1" data-priority="Medium">Medium</button>
+      <button class="priority-btn border border-pink-300 rounded-xl px-3 py-1" data-priority="Low">Low</button>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="bg-white shadow-md rounded-2xl p-3 w-full max-w-3xl flex justify-center gap-3 mb-4">
+    <button class="filter-btn bg-pink-300 text-white px-4 py-1 rounded-xl" data-filter="all">All Tasks</button>
+    <button class="filter-btn bg-pink-100 px-4 py-1 rounded-xl" data-filter="pending">Pending</button>
+    <button class="filter-btn bg-pink-100 px-4 py-1 rounded-xl" data-filter="completed">Completed</button>
+  </div>
+
+  <!-- Task List -->
+  <div id="taskList" class="bg-white shadow-md rounded-2xl p-4 w-full max-w-3xl flex flex-col gap-3 min-h-[100px]"></div>
+
+  <!-- Progress -->
+  <div class="bg-white shadow-md rounded-2xl p-4 w-full max-w-3xl mt-4 text-center">
+    <h3 class="text-lg font-semibold mb-2">Today's Progress</h3>
+    <p><span id="totalTasks" class="font-bold">0</span> Total Tasks • 
+       <span id="completedTasks" class="font-bold">0</span> Completed • 
+       <span id="progressPercent" class="font-bold">0%</span> Progress</p>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const taskInput = document.getElementById('taskInput');
+      const addTaskBtn = document.getElementById('addTaskBtn');
+      const taskList = document.getElementById('taskList');
+      const totalTasksEl = document.getElementById('totalTasks');
+      const completedTasksEl = document.getElementById('completedTasks');
+      const progressPercentEl = document.getElementById('progressPercent');
+      let currentPriority = "Medium";
+      let tasks = [];
+
+      function generateId() {
+        return Date.now().toString() + Math.floor(Math.random() * 1000);
+      }
+
+      // Priority buttons
+      document.querySelectorAll('.priority-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentPriority = btn.dataset.priority;
+          document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('border-2','border-pink-500'));
+          btn.classList.add('border-2','border-pink-500');
+        });
+      });
+
+      // Add task
+      addTaskBtn.addEventListener('click', () => {
+        if (taskInput.value.trim() === "") return;
+        const task = { id: generateId(), text: taskInput.value, priority: currentPriority, completed: false };
+        tasks.push(task);
+        taskInput.value = "";
+        renderTasks();
+      });
+
+      function renderTasks(filter = "all") {
+        taskList.innerHTML = "";
+        let filtered = tasks;
+        if (filter === "pending") filtered = tasks.filter(t => !t.completed);
+        if (filter === "completed") filtered = tasks.filter(t => t.completed);
+
+        filtered.forEach(task => {
+          const div = document.createElement('div');
+          div.className = "flex justify-between items-center bg-pink-50 p-3 rounded-xl shadow-sm";
+          div.innerHTML = `
+            <div class="flex items-center gap-3">
+              <input type="checkbox" ${task.completed ? "checked" : ""} class="toggle-task accent-pink-400">
+              <span class="${task.completed ? "line-through text-gray-400" : ""}">${task.text}</span>
+              <span class="text-xs px-2 py-1 rounded-full ${task.priority === "High" ? "bg-red-200" : task.priority === "Low" ? "bg-green-200" : "bg-yellow-200"}">${task.priority}</span>
+            </div>
+            <div class="flex gap-3">
+              <button class="edit-task text-pink-500">✏️</button>
+              <button class="delete-task text-pink-500">🗑</button>
+            </div>
+          `;
+
+          div.querySelector('.toggle-task').addEventListener('change', () => {
+            task.completed = !task.completed;
+            renderTasks(filter);
+          });
+
+          div.querySelector('.delete-task').addEventListener('click', () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            renderTasks(filter);
+          });
+
+          div.querySelector('.edit-task').addEventListener('click', () => {
+            const newText = prompt("Edit Task:", task.text);
+            if (newText) { task.text = newText; renderTasks(filter); }
+          });
+
+          taskList.appendChild(div);
+        });
+
+        updateProgress();
+      }
+
+      // Filters
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('bg-pink-300','text-white'));
+          btn.classList.add('bg-pink-300','text-white');
+          renderTasks(btn.dataset.filter);
+        });
+      });
+
+      function updateProgress() {
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        totalTasksEl.textContent = total;
+        completedTasksEl.textContent = completed;
+        progressPercentEl.textContent = total === 0 ? "0%" : Math.round((completed / total) * 100) + "%";
+      }
+
+      renderTasks();
+    });
+  </script>
+</body>
+</html>
